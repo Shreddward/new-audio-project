@@ -1,4 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
+
+# Shippable Mac binaries: a deployment target (else the build only runs on the SDK's macOS) and the
+# hardened runtime that notarisation requires (scripts/package-mac.sh, docs/ops/BUILD_INSTALLER.md).
+if (NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS" FORCE)
+endif()
+
 project(NewAudioProject VERSION 0.1.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -28,6 +35,10 @@ juce_add_plugin(NewAudioProject
   BUNDLE_ID "${PRODUCT_BUNDLE_ID}"
   AAX_COPY_DIR "${CMAKE_BINARY_DIR}/AAX-Test"
   COPY_PLUGIN_AFTER_BUILD TRUE
+  # Hardened runtime + microphone entitlement for the signed installer (drop audio-input if the
+  # product never records; add com.apple.security.cs.disable-library-validation if it hosts plug-ins).
+  HARDENED_RUNTIME_ENABLED TRUE
+  HARDENED_RUNTIME_OPTIONS com.apple.security.device.audio-input
 )
 
 juce_generate_juce_header(NewAudioProject)
