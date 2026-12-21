@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- macOS installer definition, consumed by scripts/package-mac.sh via productbuild. The script
+     substitutes @PRODUCT@ (product name), @ORG@ (reverse-DNS organisation), @PKG@ (package id
+     base), @FILE@ (component pkg file stem), @VERSION@ and @MIN_MACOS@ from CMakeLists.txt, so this
+     file is the same in every Field & Observer project. Component packages are built by the
+     script from the Release artefacts. -->
+<installer-gui-script minSpecVersion="2">
+    <title>@PRODUCT@</title>
+    <organization>@ORG@</organization>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64" rootVolumeOnly="true"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <allowed-os-versions><os-version min="@MIN_MACOS@"/></allowed-os-versions>
+
+    <background file="background.png" alignment="bottomleft" scaling="none"/>
+    <background-darkAqua file="background-dark.png" alignment="bottomleft" scaling="none"/>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+        <line choice="app"/>
+        <line choice="docs"/>
+    </choices-outline>
+
+    <choice id="vst3" title="VST3 plug-in" visible="true" start_selected="true" start_enabled="true"
+            description="Installs @PRODUCT@.vst3 into /Library/Audio/Plug-Ins/VST3 for Live, Bitwig, Cubase, Reaper and other VST3 hosts.">
+        <pkg-ref id="@PKG@.vst3"/>
+    </choice>
+    <choice id="au" title="Audio Unit plug-in" visible="true" start_selected="true" start_enabled="true"
+            description="Installs @PRODUCT@.component into /Library/Audio/Plug-Ins/Components for Logic Pro, GarageBand and other AU hosts.">
+        <pkg-ref id="@PKG@.au"/>
+    </choice>
+    <choice id="app" title="Standalone app" visible="true" start_selected="true" start_enabled="true"
+            description="Installs @PRODUCT@.app into /Applications: the machine on its own, recording from your audio interface.">
+        <pkg-ref id="@PKG@.app"/>
+    </choice>
+    <choice id="docs" title="Documentation" visible="false" start_selected="true" start_enabled="false"
+            description="Release Notes and guides.">
+        <pkg-ref id="@PKG@.docs"/>
+    </choice>
+
+    <pkg-ref id="@PKG@.vst3" version="@VERSION@" onConclusion="none">@FILE@-vst3.pkg</pkg-ref>
+    <pkg-ref id="@PKG@.au"   version="@VERSION@" onConclusion="none">@FILE@-au.pkg</pkg-ref>
+    <pkg-ref id="@PKG@.app"  version="@VERSION@" onConclusion="none">@FILE@-app.pkg</pkg-ref>
+    <pkg-ref id="@PKG@.docs" version="@VERSION@" onConclusion="none">@FILE@-docs.pkg</pkg-ref>
+
+    <product id="@PKG@.pkg" version="@VERSION@"/>
+</installer-gui-script>

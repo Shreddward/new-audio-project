@@ -12,3 +12,5 @@ build_gemini/
 
 # macOS
 .DS_Store
+
+dist/
